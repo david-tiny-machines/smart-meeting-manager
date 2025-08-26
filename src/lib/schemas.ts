@@ -18,9 +18,9 @@ export const ActionItemStatusSchema = z.enum(['not_started', 'in_progress', 'don
 export const MeetingSchema = z.object({
   id: z.string().uuid().optional(),
   title: z.string().min(1, 'Meeting title is required').max(255, 'Title too long'),
-  date: z.string().datetime().optional(), // ISO string format
+  date: z.string().optional(), // ISO string format - allow any string format from DB
   transcript: z.string().min(10, 'Transcript must be at least 10 characters'),
-  created_at: z.string().datetime().optional()
+  created_at: z.string().optional() // Allow any string format from DB
 })
 
 /**
@@ -34,8 +34,8 @@ export const ActionItemSchema = z.object({
   due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)').nullable().optional(),
   status: ActionItemStatusSchema.default('not_started'),
   confidence_score: z.number().min(0).max(1).default(1.0),
-  created_at: z.string().datetime().optional(),
-  updated_at: z.string().datetime().optional()
+  created_at: z.string().optional(), // Allow any string format from DB
+  updated_at: z.string().optional() // Allow any string format from DB
 })
 
 /**

@@ -1,332 +1,243 @@
 'use client'
 
-import Link from "next/link"
+import { useState, useCallback } from 'react'
+import { useRouter } from 'next/navigation'
+import { useDropzone } from 'react-dropzone'
 import { Button } from "@/components/ui/button"
-import { useAuth } from "@/hooks/useAuth"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { FileUploadSchema } from '@/lib/schemas'
+import { extractTranscript } from '@/lib/ai-service'
 
-export default function Home() {
-  const { isAuthenticated, logout, user } = useAuth()
-  
+export default function UploadPage() {
+  const [file, setFile] = useState<File | null>(null)
+  const [isProcessing, setIsProcessing] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
+
+  const onDrop = useCallback((acceptedFiles: File[]) => {
+    const selectedFile = acceptedFiles[0]
+    
+    if (!selectedFile) return
+
+    // Validate file using Zod schema
+    try {
+      FileUploadSchema.parse({
+        name: selectedFile.name,
+        size: selectedFile.size,
+        type: selectedFile.type
+      })
+      
+      setFile(selectedFile)
+      setError(null)
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message)
+      } else {
+        setError('Invalid file format. Please upload a .txt, .pdf, or .docx file under 10MB.')
+      }
+      setFile(null)
+    }
+  }, [])
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'text/plain': ['.txt'],
+      'application/pdf': ['.pdf'],
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx']
+    },
+    maxSize: 10 * 1024 * 1024, // 10MB
+    multiple: false
+  })
+
+  const handleProcessTranscript = async () => {
+    if (!file) return
+
+    setIsProcessing(true)
+    setError(null)
+
+    try {
+      // Read file content
+      const fileContent = await file.text()
+      
+      // Extract meeting title from filename or content
+      const meetingTitle = file.name.replace(/\.[^/.]+$/, "") || "Untitled Meeting"
+      
+      // Process transcript with AI
+      const result = await extractTranscript({ transcript: fileContent, meetingTitle })
+      
+      // Navigate to tracker with the meeting ID
+      router.push(`/tracker?meeting=${result.meeting.id}`)
+      
+    } catch (err) {
+      console.error('Processing error:', err)
+      setError(err instanceof Error ? err.message : 'Failed to process transcript. Please try again.')
+    } finally {
+      setIsProcessing(false)
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-black text-green-400 font-mono">
+    <div className="min-h-screen bg-background">
       {/* Header */}
-      <header className="absolute top-0 left-0 right-0 z-10">
-        <div className="container mx-auto px-8 py-6">
+      <header className="border-b">
+        <div className="container mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
-            <pre className="text-sm text-green-300">
-{`⚡ TINY_MACHINES_VIBE_STACK v1.0`}
-            </pre>
-            <div className="flex gap-3 items-center">
-              {isAuthenticated ? (
-                <>
-                  <span className="text-xs text-green-600 font-mono">
-                    {`> user: ${user?.fullName || user?.email || 'guest'}`}
-                  </span>
-                  <Button variant="outline" onClick={logout} className="border-green-500 text-green-400 hover:bg-green-900 font-mono text-xs">
-                    [LOGOUT]
-                  </Button>
-                </>
-              ) : (
-                <>
-                  <Button asChild className="bg-green-800 hover:bg-green-700 text-green-100 border-0 font-mono text-xs">
-                    <Link href="/login">[SIGN_IN]</Link>
-                  </Button>
-                  <Button asChild className="bg-green-600 hover:bg-green-500 text-black font-mono text-xs">
-                    <Link href="/signup">[SIGN_UP]</Link>
-                  </Button>
-                </>
-              )}
-            </div>
+            <h1 className="text-2xl font-bold">Smart Meeting Manager</h1>
+            <nav className="flex gap-4">
+              <Button variant="ghost" asChild>
+                <a href="/tracker">Tracker</a>
+              </Button>
+              <Button variant="ghost" asChild>
+                <a href="/agenda">Agenda</a>
+              </Button>
+            </nav>
           </div>
         </div>
       </header>
 
-      {/* Main Content - ASCII Art Style */}
-      <div className="flex items-center justify-center min-h-screen px-4 pt-32 pb-20">
-        <div className="max-w-7xl mx-auto text-center space-y-16">
-          
-          {/* ASCII Art Main Heading */}
-          <div className="space-y-8">
-            <pre className="text-sm md:text-base lg:text-lg text-green-400 leading-tight">
-{`
-███╗   ███╗ █████╗ ███████╗████████╗███████╗██████╗ 
-████╗ ████║██╔══██╗██╔════╝╚══██╔══╝██╔════╝██╔══██╗
-██╔████╔██║███████║███████╗   ██║   █████╗  ██████╔╝
-██║╚██╔╝██║██╔══██║╚════██║   ██║   ██╔══╝  ██╔══██╗
-██║ ╚═╝ ██║██║  ██║███████║   ██║   ███████╗██║  ██║
-╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝   ╚═╝   ╚══════╝╚═╝  ╚═╝
-
- ██████╗ ██████╗ ███╗   ██╗████████╗███████╗██╗  ██╗████████╗
-██╔════╝██╔═══██╗████╗  ██║╚══██╔══╝██╔════╝╚██╗██╔╝╚══██╔══╝
-██║     ██║   ██║██╔██╗ ██║   ██║   █████╗   ╚███╔╝    ██║   
-██║     ██║   ██║██║╚██╗██║   ██║   ██╔══╝   ██╔██╗    ██║   
-╚██████╗╚██████╔╝██║ ╚████║   ██║   ███████╗██╔╝ ██╗   ██║   
- ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝   ╚═╝   ╚══════╝╚═╝  ╚═╝   ╚═╝   
-
-███████╗███╗   ██╗ ██████╗ ██╗███╗   ██╗███████╗███████╗██████╗ ██╗███╗   ██╗ ██████╗ 
-██╔════╝████╗  ██║██╔════╝ ██║████╗  ██║██╔════╝██╔════╝██╔══██╗██║████╗  ██║██╔════╝ 
-█████╗  ██╔██╗ ██║██║  ███╗██║██╔██╗ ██║█████╗  █████╗  ██████╔╝██║██╔██╗ ██║██║  ███╗
-██╔══╝  ██║╚██╗██║██║   ██║██║██║╚██╗██║██╔══╝  ██╔══╝  ██╔══██╗██║██║╚██╗██║██║   ██║
-███████╗██║ ╚████║╚██████╔╝██║██║ ╚████║███████╗███████╗██║  ██║██║██║ ╚████║╚██████╔╝
-╚══════╝╚═╝  ╚═══╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝╚══════╝╚══════╝╚═╝  ╚═╝╚═╝╚═╝  ╚═══╝ ╚═════╝ 
-`}
-            </pre>
-            <div className="text-xl md:text-2xl text-green-400 tracking-wide font-semibold">
-              From idea to working software in hours, not weeks
-            </div>
-          </div>
-
-          {/* Three-Part Framework in ASCII */}
-          <div className="space-y-12">
-            <pre className="text-green-300 text-base md:text-lg">
-{`
-╔══════════════════════════════════════════════════════════════════════════════════════╗
-║  🧠 THREE-PART CONTEXT ENGINEERING FRAMEWORK                                        ║
-╚══════════════════════════════════════════════════════════════════════════════════════╝
-`}
-            </pre>
-            
-            <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-              <div className="space-y-4">
-                <pre className="text-green-400 text-sm md:text-base leading-tight border border-green-600 p-6 bg-green-950/20 h-80 flex items-center justify-center">
-{`
-╔═══════════════════════╗
-║    BUILDING BLOCKS    ║
-╠═══════════════════════╣
-║                       ║
-║   ███  ███  ███       ║
-║   ███  ███  ███       ║
-║   ███  ███  ███       ║
-║                       ║
-║ Tech stack, quality   ║
-║ gates & foundations   ║
-║                       ║
-║ [TypeScript][Next.js] ║
-║ [Tailwind][Supabase]  ║
-║                       ║
-╚═══════════════════════╝
-`}
-                </pre>
-              </div>
-              
-              <div className="space-y-4">
-                <pre className="text-green-400 text-sm md:text-base leading-tight border border-green-600 p-6 bg-green-950/20 h-80 flex items-center justify-center">
-{`
-╔═══════════════════════╗
-║      WORKFLOW         ║
-╠═══════════════════════╣
-║                       ║
-║    ┌──────┐           ║
-║    │ PLAN │           ║
-║    └───┬──┘           ║
-║        │              ║
-║    ┌───▼──┐   ┌─────┐ ║
-║    │BUILD │──▶│SHIP │ ║
-║    └──────┘   └─────┘ ║
-║                       ║
-║ How to build, session ║
-║ memory & processes    ║
-║                       ║
-╚═══════════════════════╝
-`}
-                </pre>
-              </div>
-              
-              <div className="space-y-4">
-                <pre className="text-green-400 text-sm md:text-base leading-tight border border-green-600 p-6 bg-green-950/20 h-80 flex items-center justify-center">
-{`
-╔═══════════════════════╗
-║    TASK CONTEXT       ║
-╠═══════════════════════╣
-║                       ║
-║        🎯             ║
-║    ╔═══════════╗      ║
-║    ║ CUSTOMER  ║      ║
-║    ║   NEED    ║      ║
-║    ╚═════╤═════╝      ║
-║          │            ║
-║    ╔═════▼═════╗      ║
-║    ║ BUSINESS  ║      ║
-║    ║   GOAL    ║      ║
-║    ╚═══════════╝      ║
-║                       ║
-╚═══════════════════════╝
-`}
-                </pre>
-              </div>
-            </div>
-          </div>
-
-          {/* Call to Action in ASCII Style */}
-          <div className="space-y-8">
-            <div className="flex gap-4 justify-center flex-wrap">
-              <Button asChild size="lg" className="bg-green-700 hover:bg-green-600 text-green-100 px-8 py-3 font-mono text-sm border border-green-500">
-                <Link href="/dashboard">[PROTECTED_ROUTE_DEMO]</Link>
-              </Button>
-              <Button asChild size="lg" className="bg-green-800 hover:bg-green-700 text-green-100 border border-green-600 px-8 py-3 font-mono text-sm">
-                <Link href="/state-demo">[STATE_MGMT_DEMO]</Link>
-              </Button>
-              <Button asChild size="lg" className="bg-green-800 hover:bg-green-700 text-green-100 border border-green-600 px-8 py-3 font-mono text-sm">
-                <Link href="https://github.com/david-tiny-machines/tiny-machines-vibe-stack" target="_blank">[GITHUB_REPO]</Link>
-              </Button>
-            </div>
-          </div>
+      {/* Main Content */}
+      <main className="container mx-auto px-4 py-12 max-w-4xl">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-bold tracking-tight mb-4">
+            Transform Meeting Transcripts into Action Items
+          </h2>
+          <p className="text-lg text-muted-foreground">
+            Upload your meeting transcript and let AI extract trackable action items with automatic next meeting agenda generation.
+          </p>
         </div>
-      </div>
 
-      {/* ASCII Tech Stack Footer */}
-      <footer className="bg-black border-t border-green-600 font-mono">
-        <div className="max-w-7xl mx-auto px-4 py-12">
-          <div className="text-center space-y-8">
-            <pre className="text-green-300 text-base md:text-lg">
-{`
-╔════════════════════════════════════════════════════════════════════════════════════╗
-║                              ✅ TECH_STACK_INCLUDED                               ║
-╚════════════════════════════════════════════════════════════════════════════════════╝
-`}
-            </pre>
-            
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│    [FRONTEND]       │
-├─────────────────────┤
-│                     │
-│  ┌─────┐  ┌─────┐   │
-│  │NEXT │  │REACT│   │
-│  │ 15  │  │ 19  │   │
-│  └─────┘  └─────┘   │
-│                     │
-│  Modern web stack   │
-│  with RSC support   │
-└─────────────────────┘
-`}
-                </pre>
-              </div>
-              
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│     [BACKEND]       │
-├─────────────────────┤
-│                     │
-│    🔐 AUTH SYSTEM   │
-│  ┌─────────────────┐│
-│  │   SUPABASE     ││
-│  │      +         ││
-│  │   DEMO MODE    ││
-│  └─────────────────┘│
-│                     │
-│  Dual auth strategy │
-└─────────────────────┘
-`}
-                </pre>
-              </div>
-              
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│       [UI]          │
-├─────────────────────┤
-│                     │
-│  ╔═══════════════╗  │
-│  ║   shadcn/ui   ║  │
-│  ╚═══════════════╝  │
-│         +           │
-│  ╔═══════════════╗  │
-│  ║ TAILWIND CSS4 ║  │
-│  ╚═══════════════╝  │
-│                     │
-│  Component library  │
-└─────────────────────┘
-`}
-                </pre>
-              </div>
-              
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│   [STATE_MGMT]      │
-├─────────────────────┤
-│                     │
-│   ZUSTAND STORE     │
-│    ┌───────────┐    │
-│    │   STATE   │    │
-│    └─────┬─────┘    │
-│          │          │
-│   ┌──────▼──────┐   │
-│   │TANSTACK QUERY│   │
-│   └─────────────┘   │
-│                     │
-│  Client + Server    │
-└─────────────────────┘
-`}
-                </pre>
-              </div>
-              
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│     [TESTING]       │
-├─────────────────────┤
-│                     │
-│    ┌─────────────┐  │
-│    │   VITEST    │  │
-│    │  (Unit/IT)  │  │
-│    └─────────────┘  │
-│          +          │
-│    ┌─────────────┐  │
-│    │ PLAYWRIGHT  │  │
-│    │    (E2E)    │  │
-│    └─────────────┘  │
-│                     │
-│  Full test coverage │
-└─────────────────────┘
-`}
-                </pre>
-              </div>
-              
-              <div className="border border-green-600 bg-green-950/10 p-6">
-                <pre className="text-green-400 text-sm md:text-base leading-tight">
-{`
-┌─────────────────────┐
-│    [LANGUAGE]       │
-├─────────────────────┤
-│                     │
-│   ████████████████  │
-│   █ TYPESCRIPT   █  │
-│   █              █  │
-│   █  End-to-End  █  │
-│   █   Type Safe  █  │
-│   █              █  │
-│   ████████████████  │
-│                     │
-│  100% TypeScript    │
-└─────────────────────┘
-`}
-                </pre>
+        {/* Upload Interface */}
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle>Upload Meeting Transcript</CardTitle>
+            <CardDescription>
+              Support for .txt, .pdf, and .docx files up to 10MB
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div
+              {...getRootProps()}
+              className={`
+                border-2 border-dashed rounded-lg p-12 text-center cursor-pointer transition-colors
+                ${isDragActive 
+                  ? 'border-primary bg-primary/5' 
+                  : 'border-muted-foreground/25 hover:border-primary/50 hover:bg-primary/5'
+                }
+              `}
+            >
+              <input {...getInputProps()} />
+              <div className="space-y-4">
+                {file ? (
+                  <>
+                    <div className="text-4xl">📄</div>
+                    <div>
+                      <p className="text-lg font-medium">{file.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {(file.size / 1024 / 1024).toFixed(2)} MB
+                      </p>
+                    </div>
+                    <Button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setFile(null)
+                        setError(null)
+                      }}
+                      variant="outline"
+                      size="sm"
+                    >
+                      Remove File
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <div className="text-4xl">📁</div>
+                    <div>
+                      <p className="text-lg font-medium">
+                        {isDragActive
+                          ? 'Drop your transcript here'
+                          : 'Drag & drop your transcript here'
+                        }
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        or click to browse files
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
-            
-            <div className="pt-8 border-t border-green-600">
-              <pre className="text-green-500 text-base md:text-lg">
-{`
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│ > Built for product people who want to move fast and build things that matter  │
-│ > Optimized for AI-assisted development and rapid prototyping                  │
-└─────────────────────────────────────────────────────────────────────────────────┘
-`}
-              </pre>
-            </div>
-          </div>
+
+            {error && (
+              <div className="mt-4 p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+                <p className="text-sm text-destructive">{error}</p>
+              </div>
+            )}
+
+            {file && !error && (
+              <div className="mt-6 flex justify-center">
+                <Button
+                  onClick={handleProcessTranscript}
+                  disabled={isProcessing}
+                  size="lg"
+                  className="px-8"
+                >
+                  {isProcessing ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                      Processing Transcript...
+                    </>
+                  ) : (
+                    'Extract Action Items'
+                  )}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Features Overview */}
+        <div className="grid md:grid-cols-3 gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                🤖 AI Processing
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Advanced AI extracts action items, assigns responsibilities, and identifies due dates from your meeting transcripts.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                📋 Action Tracking
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Manage action items with status updates, inline editing, and confidence indicators for AI-extracted content.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                📅 Next Meeting
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm text-muted-foreground">
+                Automatically generate next meeting agendas from incomplete tasks with one-click copy functionality.
+              </p>
+            </CardContent>
+          </Card>
         </div>
-      </footer>
+      </main>
     </div>
   )
 }

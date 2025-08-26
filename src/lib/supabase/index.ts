@@ -29,7 +29,9 @@ export {
     Tables,
     TablesInsert,
     TablesUpdate,
-    Profile,
+    Meeting,
+    ActionItem,
+    ActionItemStatus,
     User,
     Json,
   } from '@/lib/supabase/types'

@@ -26,35 +26,73 @@ export type Json =
 export interface Database {
   public: {
     Tables: {
-      // Example table - replace with your actual tables
-      profiles: {
+      meetings: {
         Row: {
           id: string
+          title: string
+          date: string
+          transcript: string
           created_at: string
-          updated_at: string
-          email: string
-          full_name: string | null
-          avatar_url: string | null
         }
         Insert: {
           id?: string
+          title: string
+          date?: string
+          transcript: string
           created_at?: string
-          updated_at?: string
-          email: string
-          full_name?: string | null
-          avatar_url?: string | null
         }
         Update: {
           id?: string
+          title?: string
+          date?: string
+          transcript?: string
           created_at?: string
-          updated_at?: string
-          email?: string
-          full_name?: string | null
-          avatar_url?: string | null
         }
         Relationships: []
       }
-      // Add more tables as needed
+      action_items: {
+        Row: {
+          id: string
+          meeting_id: string
+          description: string
+          assignee: string
+          due_date: string | null
+          status: 'not_started' | 'in_progress' | 'done'
+          confidence_score: number
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          meeting_id: string
+          description: string
+          assignee: string
+          due_date?: string | null
+          status?: 'not_started' | 'in_progress' | 'done'
+          confidence_score?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          meeting_id?: string
+          description?: string
+          assignee?: string
+          due_date?: string | null
+          status?: 'not_started' | 'in_progress' | 'done'
+          confidence_score?: number
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "action_items_meeting_id_fkey"
+            columns: ["meeting_id"]
+            referencedRelation: "meetings"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
     }
     Views: {
       // Database views go here
@@ -88,9 +126,19 @@ export type TablesUpdate<T extends keyof Database['public']['Tables']> =
   Database['public']['Tables'][T]['Update']
 
 /**
- * User profile type (example)
+ * Meeting type for Smart Meeting Manager
  */
-export type Profile = Tables<'profiles'>
+export type Meeting = Tables<'meetings'>
+
+/**
+ * ActionItem type for Smart Meeting Manager
+ */
+export type ActionItem = Tables<'action_items'>
+
+/**
+ * Status type for action items
+ */
+export type ActionItemStatus = 'not_started' | 'in_progress' | 'done'
 
 /**
  * Auth user type from Supabase Auth

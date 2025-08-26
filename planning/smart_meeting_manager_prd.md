@@ -21,6 +21,16 @@
   - Confidence scoring with warning indicators
   - Copy-to-clipboard agenda generation
 
+## Application Structure (Replaces Existing Demo)
+- **Primary Application**: Smart Meeting Manager replaces the existing demo dashboard and components
+- **Entry Point**: Upload interface becomes the main landing page (`app/(protected)/page.tsx`)
+- **Navigation Flow**: Upload → Tracker → Agenda (replaces existing "Dashboard", "State Demo" nav items)
+- **Three Core Pages**:
+  1. **Upload** (`/`) - File upload and AI processing (replaces dashboard)
+  2. **Tracker** (`/tracker`) - Action items management (new route)
+  3. **Agenda** (`/agenda`) - Next meeting agenda generation (new route)
+- **Remove Existing**: Delete or replace demo pages like state-demo, existing dashboard content
+
 ## Phase Structure
 
 ### Phase 1: Foundation & Data Architecture
@@ -28,23 +38,27 @@
 - [ ] **Configure Claude AI integration**: Setup server-side API route and Anthropic client (never expose API key to frontend)
 - [ ] **Create core data models**: Implement Zod schemas and TypeScript interfaces for validation
 
-### Phase 2: Upload & Processing Pipeline
+### Phase 2: Upload & Processing Pipeline (Replace Homepage)
+- [ ] **Replace main page with upload interface**: Convert `app/(protected)/page.tsx` to Smart Meeting Manager upload screen, removing existing dashboard content
 - [ ] **Build upload interface**: Large drag-and-drop zone with generous whitespace, minimal UI elements, prominent primary button, and subtle progress feedback following modern minimalist aesthetic
 - [ ] **Implement file processing**: Extract text from txt/docx/pdf files and store in Supabase
 - [ ] **AI extraction service**: Create Next.js API route that processes transcripts via Claude API and returns structured data
 - [ ] **Display extracted items**: Clean card layout with simple color-coded status indicators (no busy badges), inline editing, and minimal toast notifications for confidence warnings
 
-### Phase 3: Action Tracker Dashboard
+### Phase 3: Action Tracker Dashboard (New Protected Route)
+- [ ] **Create action tracker page**: Add new route `app/(protected)/tracker/page.tsx` for the main action items dashboard
 - [ ] **Build main tracker layout**: Single-column list with generous whitespace between cards, clean header with filter tabs and minimal "X of Y complete" summary text
 - [ ] **Create task card components**: Each card shows task description (inline editable), assignee (inline editable), status toggle button, and confidence warning icon (⚠) if score < 0.7
 - [ ] **Implement status management**: Clickable status button that cycles "Not Started" → "In Progress" → "Done" with color-coded states and auto-save on change
 - [ ] **Add filtering tabs**: Clean horizontal tabs for "All" | "Not Started" | "In Progress" | "Done" at top, with simple count numbers (no badges), default to "All" view
 - [ ] **Create responsive design**: Stack cards vertically on mobile, ensure 44px minimum touch targets for status buttons and edit fields
 
-### Phase 4: Agenda Generation & Polish
+### Phase 4: Agenda Generation & Polish (New Protected Route)
+- [ ] **Create agenda page**: Add new route `app/(protected)/agenda/page.tsx` for next meeting agenda generation
 - [ ] **Build agenda generator**: Auto-format incomplete tasks grouped by assignee
 - [ ] **Add copy-to-clipboard**: One-click agenda copying with success feedback
 - [ ] **Implement edge case handling**: Empty states, processing errors, low confidence warnings
+- [ ] **Update navigation**: Replace existing nav items with Smart Meeting Manager sections: "Upload" → "Tracker" → "Agenda" in main navigation
 - [ ] **Testing and validation**: Unit tests with Vitest, E2E tests with Playwright, manual testing
 
 ## PRD Mapping

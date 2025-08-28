@@ -111,7 +111,7 @@ export default function AgendaPage() {
     
     if (meeting) {
       agendaText += `**Previous Meeting:** ${meeting.title}\n`
-      agendaText += `**Meeting Date:** ${new Date(meeting.date).toLocaleDateString()}\n\n`
+      agendaText += `**Meeting Date:** ${meeting.date ? new Date(meeting.date).toLocaleDateString() : 'Unknown'}\n\n`
     }
     
     if (agendaSections.length === 0) {

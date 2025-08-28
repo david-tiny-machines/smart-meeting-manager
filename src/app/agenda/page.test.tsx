@@ -83,12 +83,27 @@ const mockCompletedItems: ActionItem[] = [
 ]
 
 describe('AgendaPage', () => {
+  const createMockSearchParams = (meetingId: string | null = null) => ({
+    get: vi.fn().mockReturnValue(meetingId),
+    getAll: vi.fn(),
+    has: vi.fn(),
+    keys: vi.fn(),
+    values: vi.fn(),
+    entries: vi.fn(),
+    forEach: vi.fn(),
+    append: vi.fn(),
+    delete: vi.fn(),
+    set: vi.fn(),
+    sort: vi.fn(),
+    toString: vi.fn(),
+    size: 0,
+    [Symbol.iterator]: vi.fn()
+  }) as ReturnType<typeof useSearchParams>
+
   beforeEach(() => {
     vi.clearAllMocks()
     // Default: no meeting ID in params
-    mockSearchParams.mockReturnValue({
-      get: vi.fn().mockReturnValue(null)
-    } as Parameters<typeof useSearchParams>[0])
+    mockSearchParams.mockReturnValue(createMockSearchParams(null))
   })
 
   describe('Loading States', () => {
@@ -165,9 +180,9 @@ describe('AgendaPage', () => {
       })
 
       // Should show suggested agenda items
-      expect(screen.getByText('Review completed tasks and outcomes')).toBeInTheDocument()
-      expect(screen.getByText('Discuss next steps and new initiatives')).toBeInTheDocument()
-      expect(screen.getByText('Plan upcoming milestones')).toBeInTheDocument()
+      expect(screen.getByText('• Review completed tasks and outcomes')).toBeInTheDocument()
+      expect(screen.getByText('• Discuss next steps and new initiatives')).toBeInTheDocument()
+      expect(screen.getByText('• Plan upcoming milestones')).toBeInTheDocument()
     })
   })
 
@@ -185,9 +200,17 @@ describe('AgendaPage', () => {
 
       render(<AgendaPage />)
 
+      // Wait for the incomplete items to be displayed
       await waitFor(() => {
-        const copyButton = screen.getByText('📋 Copy Agenda')
-        fireEvent.click(copyButton)
+        expect(screen.getByText('Outstanding Action Items: 3')).toBeInTheDocument()
+      })
+
+      // Now click the copy button
+      const copyButton = screen.getByText('📋 Copy Agenda')
+      fireEvent.click(copyButton)
+
+      await waitFor(() => {
+        expect(mockWriteText).toHaveBeenCalled()
       })
 
       const calledWith = mockWriteText.mock.calls[0][0]
@@ -203,10 +226,13 @@ describe('AgendaPage', () => {
 
       render(<AgendaPage />)
 
+      // Wait for the incomplete items to be displayed
       await waitFor(() => {
-        const copyButton = screen.getByText('📋 Copy Agenda')
-        fireEvent.click(copyButton)
+        expect(screen.getByText('Outstanding Action Items: 3')).toBeInTheDocument()
       })
+
+      const copyButton = screen.getByText('📋 Copy Agenda')
+      fireEvent.click(copyButton)
 
       await waitFor(() => {
         expect(screen.getByText('✓ Copied to Clipboard')).toBeInTheDocument()
@@ -280,9 +306,7 @@ describe('AgendaPage', () => {
 
   describe('Error Handling', () => {
     it('handles meeting loading error gracefully', async () => {
-      mockSearchParams.mockReturnValue({
-        get: vi.fn().mockReturnValue('meeting-1')
-      } as Parameters<typeof useSearchParams>[0])
+      mockSearchParams.mockReturnValue(createMockSearchParams('meeting-1'))
       
       mockMeetingOps.getById.mockResolvedValue({
         data: null,

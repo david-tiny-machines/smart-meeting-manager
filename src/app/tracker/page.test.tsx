@@ -71,27 +71,29 @@ const mockActionItems = [
 ]
 
 describe('TrackerPage', () => {
-  const mockSearchParams = {
-    get: vi.fn(),
-    getAll: vi.fn(),
-    has: vi.fn(),
-    keys: vi.fn(),
-    values: vi.fn(),
-    entries: vi.fn(),
-    forEach: vi.fn(),
-    append: vi.fn(),
-    delete: vi.fn(),
-    set: vi.fn(),
-    sort: vi.fn(),
-    toString: vi.fn(),
-    size: 0,
-    [Symbol.iterator]: vi.fn()
-  } as Parameters<typeof useSearchParams>[0]
+  const createMockSearchParams = (meetingId: string | null = 'meeting-1') => {
+    const mockGet = vi.fn().mockReturnValue(meetingId)
+    return {
+      get: mockGet,
+      getAll: vi.fn(),
+      has: vi.fn(),
+      keys: vi.fn(),
+      values: vi.fn(),
+      entries: vi.fn(),
+      forEach: vi.fn(),
+      append: vi.fn(),
+      delete: vi.fn(),
+      set: vi.fn(),
+      sort: vi.fn(),
+      toString: vi.fn(),
+      size: 0,
+      [Symbol.iterator]: vi.fn()
+    } as ReturnType<typeof useSearchParams>
+  }
 
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.mocked(useSearchParams).mockReturnValue(mockSearchParams)
-    mockSearchParams.get.mockReturnValue('meeting-1')
+    vi.mocked(useSearchParams).mockReturnValue(createMockSearchParams('meeting-1'))
     
     // Setup successful database responses by default
     vi.mocked(ClientMeetingOperations.getById).mockResolvedValue({
@@ -272,7 +274,7 @@ describe('TrackerPage', () => {
   })
 
   it('shows all action items when no meeting ID provided', async () => {
-    mockSearchParams.get.mockReturnValue(null)
+    vi.mocked(useSearchParams).mockReturnValue(createMockSearchParams(null))
     
     render(<TrackerPage />)
     

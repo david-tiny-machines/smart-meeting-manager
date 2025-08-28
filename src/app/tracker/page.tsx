@@ -6,14 +6,21 @@ import Link from 'next/link'
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { ChevronDown } from "lucide-react"
 import { ActionItem, Meeting, ActionItemStatus } from '@/lib/schemas'
 import { ClientActionItemOperations, ClientMeetingOperations } from '@/lib/client-db'
 
 // Status color mapping
 const statusColors = {
-  not_started: 'bg-gray-100 text-gray-700 border-gray-200',
-  in_progress: 'bg-blue-100 text-blue-700 border-blue-200',
-  done: 'bg-green-100 text-green-700 border-green-200'
+  not_started: 'bg-muted text-muted-foreground border-border',
+  in_progress: 'bg-primary text-primary-foreground border-primary',
+  done: 'bg-primary/80 text-primary-foreground border-primary/80'
 }
 
 // Status display labels
@@ -23,8 +30,6 @@ const statusLabels = {
   done: 'Done'
 }
 
-// Status cycle order
-const statusCycle: ActionItemStatus[] = ['not_started', 'in_progress', 'done']
 
 type FilterTab = 'all' | ActionItemStatus
 
@@ -96,12 +101,9 @@ export default function TrackerPage() {
   }, [actionItems, activeFilter])
 
   // Handle status change
-  const handleStatusChange = async (itemId: string, currentStatus: ActionItemStatus) => {
-    const currentIndex = statusCycle.indexOf(currentStatus)
-    const nextStatus = statusCycle[(currentIndex + 1) % statusCycle.length]
-
+  const handleStatusChange = async (itemId: string, newStatus: ActionItemStatus) => {
     try {
-      const result = await ClientActionItemOperations.updateStatus(itemId, nextStatus)
+      const result = await ClientActionItemOperations.updateStatus(itemId, newStatus)
       if (result.error) {
         console.error('Failed to update status:', result.error)
         return
@@ -110,7 +112,7 @@ export default function TrackerPage() {
       // Update local state
       setActionItems(prev => 
         prev.map(item => 
-          item.id === itemId ? { ...item, status: nextStatus } : item
+          item.id === itemId ? { ...item, status: newStatus } : item
         )
       )
     } catch (err) {
@@ -294,19 +296,43 @@ export default function TrackerPage() {
             filteredItems.map((item) => (
               <Card key={item.id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-center gap-4">
                     {/* Status Button */}
-                    <button
-                      onClick={() => handleStatusChange(item.id!, item.status)}
-                      className={`
-                        inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border
-                        min-w-[100px] justify-center hover:opacity-80 transition-opacity
-                        ${statusColors[item.status]}
-                      `}
-                      style={{ minHeight: '28px', minWidth: '44px' }}
-                    >
-                      {statusLabels[item.status]}
-                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          className={`
+                            inline-flex items-center justify-between px-3 py-1 rounded-full text-xs font-medium border
+                            w-[120px] hover:opacity-80 transition-opacity cursor-pointer
+                            ${statusColors[item.status]}
+                          `}
+                          style={{ minHeight: '28px' }}
+                        >
+                          <span>{statusLabels[item.status]}</span>
+                          <ChevronDown className="h-3 w-3 flex-shrink-0" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="start" className="w-[120px]">
+                        <DropdownMenuItem
+                          onClick={() => handleStatusChange(item.id!, 'not_started')}
+                          className={item.status === 'not_started' ? 'bg-accent' : ''}
+                        >
+                          Not Started
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleStatusChange(item.id!, 'in_progress')}
+                          className={item.status === 'in_progress' ? 'bg-accent' : ''}
+                        >
+                          In Progress
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => handleStatusChange(item.id!, 'done')}
+                          className={item.status === 'done' ? 'bg-accent' : ''}
+                        >
+                          Done
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
 
                     <div className="flex-1 space-y-3">
                       {/* Description */}

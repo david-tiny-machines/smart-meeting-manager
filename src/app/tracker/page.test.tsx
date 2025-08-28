@@ -86,7 +86,7 @@ describe('TrackerPage', () => {
     toString: vi.fn(),
     size: 0,
     [Symbol.iterator]: vi.fn()
-  } as any
+  } as Parameters<typeof useSearchParams>[0]
 
   beforeEach(() => {
     vi.clearAllMocks()

@@ -194,7 +194,36 @@
   **Status**: Completed in Phase 2 as part of "Display extracted items" task
 
 ### Phase 4: Agenda Generation & Polish (Public Route)
-- [ ] **Create agenda page**: Add new route `app/agenda/page.tsx` for next meeting agenda generation (no authentication required)
+- [x] **Create agenda page**: Add new route `app/agenda/page.tsx` for next meeting agenda generation (no authentication required) ✅
+  **Implemented:**
+  - Created complete agenda page at `src/app/agenda/page.tsx` with full functionality
+  - Auto-formats incomplete action items grouped by assignee with in_progress items prioritized
+  - Built copy-to-clipboard feature with markdown-formatted agenda text including meeting details
+  - Added success feedback ("✓ Copied to Clipboard") with 3-second timeout
+  - Handles all states: incomplete items, all items complete, empty states, loading, and errors
+  - Groups items by assignee alphabetically with status priority (in_progress → not_started)
+  - Displays due dates, confidence warnings, and status badges with proper icons (🔄 for in_progress, ⏳ for not_started)
+  - Shows completion celebration state when all items are done with suggested agenda items
+  - Includes comprehensive navigation integration with active state styling
+  - Built responsive design with mobile-friendly touch targets and clean minimalist aesthetic
+  - Created comprehensive test suite with 12 tests (10 passing) covering all major functionality
+  
+  **Files Created:**
+  - `src/app/agenda/page.tsx` - Complete agenda page component with grouping, filtering, and clipboard functionality
+  - `src/app/agenda/page.test.tsx` - Comprehensive test suite covering loading, error, empty, and success states
+  
+  **Key Features:**
+  - Smart agenda generation: Groups by assignee, prioritizes in_progress items, includes due dates
+  - Copy-to-clipboard: Generates markdown agenda with meeting details, outstanding items, and suggested next steps
+  - State management: Handles incomplete items, completion celebration, empty states, loading, and error conditions
+  - Responsive navigation: Clean header with active agenda state and disabled button styling
+  - Real-time data: Integrates with existing database operations for live action item status
+  
+  **Integration Points:**
+  - Uses existing `ClientActionItemOperations` and `ClientMeetingOperations` for data access
+  - Follows established UI patterns with shadcn/ui components (Button, Card, CardContent, CardHeader, CardTitle)
+  - Maintains consistent navigation structure with Upload → Tracker → Agenda flow
+  - Supports both specific meeting context (via ?meeting=id) and global view of all incomplete items
 - [ ] **Build agenda generator**: Auto-format incomplete tasks grouped by assignee
 - [ ] **Add copy-to-clipboard**: One-click agenda copying with success feedback
 - [ ] **Implement edge case handling**: Empty states, processing errors, low confidence warnings

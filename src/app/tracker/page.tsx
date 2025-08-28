@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from "@/components/ui/button"
@@ -33,7 +33,7 @@ const statusLabels = {
 
 type FilterTab = 'all' | ActionItemStatus
 
-export default function TrackerPage() {
+function TrackerPageContent() {
   const searchParams = useSearchParams()
   const meetingId = searchParams.get('meeting')
 
@@ -453,5 +453,20 @@ export default function TrackerPage() {
         )}
       </main>
     </div>
+  )
+}
+
+export default function TrackerPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading tracker...</p>
+        </div>
+      </div>
+    }>
+      <TrackerPageContent />
+    </Suspense>
   )
 }

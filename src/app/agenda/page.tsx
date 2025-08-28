@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,7 @@ interface AgendaSection {
   items: ActionItem[]
 }
 
-export default function AgendaPage() {
+function AgendaPageContent() {
   const searchParams = useSearchParams()
   const meetingId = searchParams.get('meeting')
 
@@ -359,5 +359,20 @@ export default function AgendaPage() {
         )}
       </main>
     </div>
+  )
+}
+
+export default function AgendaPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading agenda...</p>
+        </div>
+      </div>
+    }>
+      <AgendaPageContent />
+    </Suspense>
   )
 }

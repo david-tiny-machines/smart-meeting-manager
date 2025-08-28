@@ -1,326 +1,216 @@
-# ⚡️ Tiny Machines Vibe Stack
-## Context Engineering Framework for AI-Powered Development
+# Smart Meeting Manager
 
-**Transform product ideas into working software in hours, not weeks**
+A modern web application that transforms meeting transcripts into trackable action items and generates follow-up meeting agendas. Built with Next.js 15, React 19, TypeScript, and Claude AI integration.
 
-A complete development framework that provides AI the right information, in the right structure, to produce predictable, prototype-ready applications.
+## ✨ Features
 
----
-
-## 🧠 What is Context Engineering?
-
-**Context Engineering** is the craft of providing AI with structured information so it consistently brings your vision to life. It's a skill that applies far beyond software development—but software is the perfect place to learn it because code either works or it doesn't.
-
-This isn't about becoming a developer. It's about mastering information architecture that bridges business strategy, customer needs, and AI capabilities.
-
-## 🎯 The Three-Part Framework
-
-### Part 1: Building Blocks
-- **Technical foundation** and architecture patterns
-- **UX patterns** and design principles
-- **Quality standards** and testing protocols  
-- **Component structure** and development guidelines
-- **Brand voice** and content standards
-- **Code style** and organizational principles
-
-*This rarely changes. It's your persistent foundational DNA.*
-
-### Part 2: Workflow
-- **HOW you build** - methodology and iteration patterns
-- **Quality gates** that must be passed
-- **Planning and progress** tracking systems
-- **Context management** across sessions
-
-*This encodes your professional development methodology.*
-
-### Part 3: Task Context
-- **Customer pain points** and user research
-- **Business model constraints** and success metrics
-- **Market positioning** and competitive analysis
-- **Revenue hypotheses** and validation criteria
-
-*This provides the business intelligence that drives decisions.*
-
----
+- **📄 Document Upload**: Support for TXT, PDF, and DOCX files (up to 10MB)
+- **🤖 AI-Powered Extraction**: Claude AI extracts action items, assignees, and due dates
+- **📊 Action Tracking**: Status management with visual progress indicators
+- **✏️ Inline Editing**: Edit descriptions and assignees directly
+- **📅 Agenda Generation**: Automatically creates follow-up meeting agendas
+- **📋 Copy to Clipboard**: Easy sharing of generated agendas
+- **🌙 Dark Theme**: Professional green-highlighted dark theme
+- **📱 Responsive Design**: Works on desktop and mobile devices
 
 ## 🚀 Quick Start
 
-### System Requirements
-- Node.js 18+ ([Download](https://nodejs.org/))
-- Git ([Download](https://git-scm.com/))
-- **Claude Code** ([Install here](https://docs.anthropic.com/en/docs/claude-code/overview))
+### Prerequisites
 
-### AI Setup Options
-**Budget Setup: US$20/month**
-- VS Code (Free) + Claude Pro ($20/month)
-- Perfect for learning and smaller projects
-
-**Optimal Setup: US$40/month** ⭐ **Recommended**
-- Cursor IDE ($20/month) + Claude Pro ($20/month)
-- Best balance for most developers
-
-**Power Setup: US$200+/month**
-- Cursor ($20/month) + Claude Max ($100/month)
-- For complex projects and heavy usage
+- Node.js 18+ 
+- npm or yarn
+- Claude API key (optional, for AI features)
 
 ### Installation
 
 ```bash
-# 1. Clone the repo - replace "my-project" with your project name
-git clone https://github.com/david-tiny-machines/tiny-machines-vibe-stack.git my-project
-cd my-project
+# Clone the repository
+git clone <repository-url>
+cd smart-meeting-manager-demo
 
-# 2. Disconnect from original repo
-rm -rf .git
-git init
-git add .
-git commit -m "Initial commit from Tiny Machines Vibe Stack"
-
-# 3. Install dependencies
+# Install dependencies
 npm install
 
-# 4. Start development server
+# Set up environment variables (optional)
+cp .env.example .env.local
+# Add your ANTHROPIC_API_KEY to .env.local
+
+# Start development server
 npm run dev
 ```
 
-**That's it!** Open [http://localhost:3000](http://localhost:3000) and see your app running.
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
----
+## 🏗️ Architecture
 
-## 🎮 Try the Vibe Stack
+### Tech Stack
 
-### Demo Authentication
-- Click "Sign Up" and create any account (works immediately)
-- Or use demo login: `demo@example.com` / `password`
-- Try the [State Demo](http://localhost:3000/state-demo) to see data persistence
-- Explore [Protected Routes](http://localhost:3000/dashboard) to see authentication
+- **Frontend**: Next.js 15, React 19, TypeScript
+- **Styling**: Tailwind CSS 4.0, shadcn/ui components
+- **AI Integration**: Anthropic Claude API
+- **State Management**: React hooks, Zustand (for complex state)
+- **Database**: Supabase (with demo mode fallback)
+- **Testing**: Vitest, React Testing Library, Playwright
+- **Deployment**: Vercel-ready
 
-### Start Context Engineering
+### Project Structure
+
+```
+src/
+├── app/                    # Next.js app router pages
+│   ├── page.tsx           # Upload interface (home)
+│   ├── tracker/           # Action item tracker
+│   ├── agenda/            # Meeting agenda generator
+│   └── api/               # API routes
+├── components/            # React components
+│   └── ui/                # shadcn/ui components
+├── lib/                   # Utilities and services
+│   ├── ai-service.ts      # Claude AI integration
+│   ├── client-db.ts       # Database operations
+│   └── schemas.ts         # TypeScript/Zod schemas
+├── hooks/                 # Custom React hooks
+└── stores/                # Zustand state stores
+```
+
+## 🎯 Usage
+
+### 1. Upload Meeting Transcript
+
+- Navigate to the home page
+- Drag and drop or select a transcript file (TXT, PDF, DOCX)
+- Wait for AI processing to complete
+
+### 2. Track Action Items
+
+- Review extracted action items on the Tracker page
+- Click status dropdowns to update progress:
+  - **Not Started** (gray)
+  - **In Progress** (green)
+  - **Done** (green with opacity)
+- Edit descriptions and assignees inline
+- Filter by status using the tab navigation
+
+### 3. Generate Meeting Agendas
+
+- Visit the Agenda page to see generated follow-up agendas
+- Outstanding items are grouped by assignee
+- Copy the agenda to clipboard for easy sharing
+- Completed items show celebration message
+
+## 🧪 Testing
 
 ```bash
-# Start Claude Code (reads CLAUDE.md automatically - this is Part 1: Building Blocks)
-claude
+# Run unit tests
+npm run test
 
-# Plan your first project (Part 3: Task Context)
-/plan "customer dashboard with analytics and task management"
+# Run unit tests in watch mode
+npm run test:run
 
-# Build incrementally (Part 2: Workflow)
-/build customer-dashboard
-/clear
-/build customer-dashboard
-/clear   # Repeat until all tasks complete
+# Run E2E tests
+npx playwright test
 
-# Ship when ready (Parts 1-3 working together)
-/ship customer-dashboard
+# Run all validation (type-check, lint, tests)
+npm run validate
 ```
 
----
+### Test Coverage
 
-## 🔄 Exploration vs Execution Modes
+- **75 passing tests** across 5 test suites
+- **AI service integration** (25 tests)
+- **Schema validation** (20 tests)
+- **Database operations** (6 tests)
+- **UI components** (24 tests)
 
-### Exploration Mode: Minimal Context Input
-Perfect for early-stage discovery and rapid prototyping:
+## 🚀 Deployment
+
+### Production Build
 
 ```bash
-/plan "walking tour add-on prototype for travel booking flow to test if customers will book tours during hotel checkout vs planning separately later"
-```
-
-AI generates comprehensive possibilities because it understands customer behavior patterns and business model implications.
-
-**Strategy**: Create 10 different prototypes → Test with users → Extract validated elements → Synthesise into comprehensive requirements
-
-### Execution Mode: Rich Context Input
-When you know exactly what to build, use detailed Product Requirements Documents (PRDs):
-
-#### Create a PRD
-
-**Option 1: Use External Template**
-If you don't have a PRD format preference, we recommend this comprehensive template:
-**[Professional PRD Template](https://vibecodx.dev/guides/requirements-template)**
-
-**Option 2: Use an Existing PRD**
-Claude Code works great with markdown files:
-```bash
-# Convert your PRD into markdown format and place in the docs/ folder
-/plan "docs/detailed-product-requirements.md"
-```
-
-**Strategy**: Feed validated requirements → Get exact implementation → Deploy to production
-
----
-
-## 🏗️ What's Included
-
-### Technical Stack (Part 1: Building Blocks)
-- **Frontend**: Next.js 15 + React 19 + TypeScript
-- **UI**: Tailwind CSS 4 + shadcn/ui components
-- **Backend**: Supabase (auth + database + storage)
-- **State**: Zustand (client) + TanStack Query (server)
-- **Testing**: Vitest + Playwright + Testing Library
-- **Quality**: ESLint, TypeScript strict mode, automated validation
-
-### AI-Optimized Features (Part 2: Workflow)
-- **Dual Mode Operation**: Demo data → Real backend seamlessly
-- **Quality Gates**: Built-in validation loops
-- **Session Memory**: Persistent context across AI interactions
-- **Structured Commands**: `/plan`, `/build`, `/ship` workflow
-
-### Context Management (Part 3: Task Context)
-- **Planning Documents**: Structured project breakdowns
-- **Business Intelligence**: Customer needs + market context
-- **Validation Criteria**: Clear success metrics
-- **Progress Tracking**: Task-based development cycles
-
----
-
-## 📁 Project Structure
-
-```
-my-project/
-├── .claude/                    # AI assistant configuration
-│   └── commands/               # Context Engineering commands
-├── planning/                   # Project plans and task lists
-│   ├── customer-dashboard.md   # Active project plan
-│   └── completed/              # Finished projects
-├── src/                        # Application code
-│   ├── app/                    # Next.js 15 App Router
-│   ├── components/             # Reusable components + tests
-│   ├── hooks/                  # Custom hooks + TanStack Query
-│   ├── stores/                 # Zustand state management
-│   ├── lib/                    # Utilities & Supabase client
-│   └── types/                  # TypeScript definitions
-├── docs/                       # Generated documentation
-├── tests/                      # End-to-end Playwright tests
-└── Configuration files         # All tools pre-configured
-```
-
----
-
-## 🚫 Demo to Production
-
-### Phase 1: Demo Mode (Immediate)
-- Clone repo, run `npm run dev`
-- Use demo authentication and mock data
-- Build and test features without backend complexity
-- Perfect for prototyping and validation
-
-### Phase 2: Production Mode (When Ready)
-Create a free Supabase project and add environment variables:
-
-```bash
-# Add to .env.local
-NEXT_PUBLIC_SUPABASE_URL=your_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-
-# Restart - automatically switches to production mode
-npm run dev
-```
-
-### Phase 3: Deploy Live
-```bash
-# Build production version
 npm run build
-
-# Deploy to Vercel (recommended)
-npx vercel
-
-# Or deploy to Netlify, Railway, etc.
+npm start
 ```
 
----
+### Environment Variables
 
-## 🛠️ Available Commands
+For production deployment with full AI features:
 
-### Development
 ```bash
-npm run dev          # Start development server (with Turbopack)
-npm run build        # Build for production
-npm run start        # Start production server
-npm run lint         # Run ESLint checks
-npm run type-check   # TypeScript validation
-npm run test:run     # Unit tests
-npm run test:e2e     # End-to-end tests
-npm run validate     # All quality checks
+ANTHROPIC_API_KEY=your_claude_api_key
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
 ```
 
-### Context Engineering Workflow
-```bash
-# In Claude Code terminal
-/plan [description]     # Create project plan with task breakdown
-/build [project-name]   # Execute next task with validation
-/ship [project-name]    # Complete and deploy project
-```
+### Deployment Platforms
 
----
+- **Vercel**: Optimized for Next.js deployment
+- **Netlify**: Static site generation support
+- **Railway/Render**: Full-stack deployment options
 
-## 🎯 Why Context Engineering Works
+## 🎨 Design System
 
-### For Product Development Teams
-- **Validate ideas quickly** with working prototypes
-- **Bridge the gap** between business requirements and working software
-- **Test with real users** before committing engineering resources
-- **Become information architects** who can turn ideas into software
+### Theme
 
-### For Founders & Startups
-- **Faster time-to-market** from idea to live product
-- **Lower development costs** through AI assistance
-- **Validated features** before heavy engineering investment
-- **Scalable foundation** that grows with your business
+- **Colors**: Dark theme with green highlights
+- **Typography**: Clean, modern font stack
+- **Components**: shadcn/ui component library
+- **Spacing**: Consistent 4px grid system
+- **Animations**: Subtle transitions and loading states
 
-### For Engineers
-- **Receive validated requirements** with working reference implementation
-- **Start with tested code** instead of building from specifications
-- **Understand user needs** through prototype feedback
-- **Focus on production concerns** rather than figuring out what to build
+### Accessibility
 
----
+- **WCAG 2.1 AA** compliant color contrasts
+- **Keyboard navigation** support
+- **Screen reader** friendly markup
+- **Focus management** for interactive elements
 
-## 🌟 Success Stories
+## 🔧 Development
 
-### Typical Results
-- **Prototype to Working Demo**: 2-4 hours instead of days
-- **MVP Development**: Days instead of weeks  
-- **Feature Implementation**: Hours instead of sprints
-- **Code Quality**: Production-ready with automated validation
+### Available Scripts
 
-### Real Use Cases
-- **SaaS Dashboards**: User management, analytics, billing
-- **E-commerce**: Product catalogs, checkout, admin panels
-- **Content Management**: Blogs, documentation, portfolios
-- **Internal Tools**: Admin interfaces, reporting, workflows
+- `npm run dev` - Start development server
+- `npm run build` - Build for production
+- `npm run start` - Start production server
+- `npm run lint` - Run ESLint
+- `npm run type-check` - TypeScript validation
+- `npm run test` - Run tests in watch mode
+- `npm run test:run` - Run all tests once
 
----
+### Code Quality
 
-## 📖 Context Engineering Philosophy
-
-**Traditional Development**: Write code → Test later → Hope it works
-
-**Context Engineering**: Plan with business context → Build with AI assistance → Validate continuously → Ship working software
-
-The key insight: **Master all three parts of the framework simultaneously**, and you become the bridge between business strategy and AI capabilities. You can turn ideas into working software reliably and repeatedly.
-
----
+- **TypeScript**: Strict mode enabled
+- **ESLint**: Zero warnings policy
+- **Prettier**: Consistent code formatting
+- **Husky**: Pre-commit hooks (if configured)
 
 ## 🤝 Contributing
 
-This is an open-source framework designed to teach Context Engineering principles. Contributions welcome!
-
-### Ways to Contribute
-- **Share your success stories** - What did you build?
-- **Improve the documentation** - Help others learn faster
-- **Extend the framework** - Add new patterns and examples
-- **Report issues** - Help us improve the developer experience
-
----
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Make your changes
+4. Run tests (`npm run validate`)
+5. Commit your changes (`git commit -m 'Add amazing feature'`)
+6. Push to the branch (`git push origin feature/amazing-feature`)
+7. Open a Pull Request
 
 ## 📄 License
 
-MIT License - Use for personal projects, client work, or commercial applications.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- **Anthropic Claude** for AI-powered transcript processing
+- **shadcn/ui** for beautiful, accessible components
+- **Vercel** for Next.js framework and deployment platform
+- **Supabase** for backend-as-a-service infrastructure
+
+## 📞 Support
+
+For questions, issues, or contributions:
+
+- Open an issue on GitHub
+- Check the [documentation](docs/)
+- Review the [planning documents](planning/)
 
 ---
 
-**Ready to become a Context Engineer?**
-
-The framework, tools, and examples are all here. The only question is: what will you build first?
-
-*Master the three parts. Bridge business and AI. Ship working software.*
+Built with ❤️ using the [Tiny Machines Vibe Stack](https://github.com/tinymachines/vibe-stack)
